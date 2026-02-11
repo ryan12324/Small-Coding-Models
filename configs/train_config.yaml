@@ -1,0 +1,72 @@
+# Training configuration for QLoRA SFT
+
+# Model
+base_model: "codellama/CodeLlama-7b-hf"
+model_max_length: 2048  # 2048 for T4, 4096 for A100
+
+# System prompt baked into all training examples
+system_prompt: >
+  You are an expert React and frontend developer. You write clean,
+  modern, production-ready code using React, TypeScript, and related
+  frontend technologies. You follow best practices including proper
+  component structure, hooks usage, accessibility, and responsive design.
+
+# Quantization (QLoRA)
+quantization:
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_compute_dtype: "bfloat16"
+  bnb_4bit_use_double_quant: true
+
+# LoRA
+lora:
+  r: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+  bias: "none"
+  task_type: "CAUSAL_LM"
+
+# Training hyperparameters
+training:
+  num_train_epochs: 3
+  per_device_train_batch_size: 2       # 2 for T4 16GB, 4 for A100
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 8       # Effective batch = 16
+  learning_rate: 2.0e-4
+  weight_decay: 0.01
+  warmup_ratio: 0.03
+  lr_scheduler_type: "cosine"
+  max_grad_norm: 0.3
+  optim: "paged_adamw_8bit"
+  bf16: true
+  gradient_checkpointing: true
+  max_seq_length: 2048                 # 2048 for T4, 4096 for A100
+  packing: true
+
+  # Logging & checkpointing
+  logging_steps: 10
+  eval_strategy: "steps"
+  eval_steps: 200
+  save_strategy: "steps"
+  save_steps: 200
+  save_total_limit: 3
+
+  # Reporting
+  report_to: "wandb"
+  run_name: "codellama-7b-react-sft"
+
+# Paths
+data:
+  train_file: "data/final/train.jsonl"
+  val_file: "data/final/val.jsonl"
+
+output_dir: "outputs/checkpoints"
+merged_model_dir: "outputs/merged_model"

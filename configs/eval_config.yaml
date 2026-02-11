@@ -1,0 +1,43 @@
+# Evaluation configuration
+
+model_path: "outputs/merged_model"
+
+# vLLM settings for evaluation
+vllm:
+  tensor_parallel_size: 1
+  max_model_len: 4096
+  dtype: "float16"
+  gpu_memory_utilization: 0.90
+
+# Benchmarks
+benchmarks:
+  humaneval_js:
+    enabled: true
+    language: "javascript"
+    num_samples: 20        # For pass@10 estimation
+    temperature_greedy: 0.2
+    temperature_sampling: 0.8
+    max_tokens: 1024
+
+  humaneval_ts:
+    enabled: true
+    language: "typescript"
+    num_samples: 20
+    temperature_greedy: 0.2
+    temperature_sampling: 0.8
+    max_tokens: 1024
+
+  custom_react:
+    enabled: true
+    temperature: 0.2
+    max_tokens: 2048
+
+# Baselines for comparison
+baselines:
+  codellama_7b_base:
+    hf_id: "codellama/CodeLlama-7b-hf"
+  codellama_7b_instruct:
+    hf_id: "codellama/CodeLlama-7b-Instruct-hf"
+
+# Output
+results_dir: "outputs/eval_results"

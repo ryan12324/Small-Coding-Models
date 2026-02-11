@@ -1,0 +1,95 @@
+# Dataset sources and filtering configuration
+
+datasets:
+  # React-specific (use in full)
+  react_code_instructions:
+    hf_id: "cfahlgren1/react-code-instructions"
+    split: "train"
+    filter_level: "none"  # Already React-focused
+    format: "chatml"
+
+  typescript_instruct:
+    hf_id: "mhhmm/typescript-instruct"
+    split: "train"
+    filter_level: "none"  # Already TypeScript-focused
+    format: "instruction_response"
+
+  # General code instruction datasets (need filtering)
+  magicoder_oss:
+    hf_id: "ise-uiuc/Magicoder-OSS-Instruct-75K"
+    split: "train"
+    filter_level: "frontend"
+    format: "problem_solution"
+
+  magicoder_evol:
+    hf_id: "ise-uiuc/Magicoder-Evol-Instruct-110K"
+    split: "train"
+    filter_level: "frontend"
+    format: "instruction_output"
+
+  evol_instruct_code:
+    hf_id: "nickrosh/Evol-Instruct-Code-80k-v1"
+    split: "train"
+    filter_level: "frontend"
+    format: "instruction_output"
+
+  glaive_code:
+    hf_id: "glaiveai/glaive-code-assistant-v2"
+    split: "train"
+    filter_level: "frontend"
+    format: "question_answer"
+
+  code_alpaca:
+    hf_id: "HuggingFaceH4/CodeAlpaca_20K"
+    split: "train"
+    filter_level: "frontend"
+    format: "instruction_input_output"
+
+  # Bug-fix / commit datasets
+  commitpack_js:
+    hf_id: "bigcode/commitpackft"
+    config: "JavaScript"
+    split: "train"
+    filter_level: "react_signals"
+    format: "commitpack"
+
+  commitpack_ts:
+    hf_id: "bigcode/commitpackft"
+    config: "TypeScript"
+    split: "train"
+    filter_level: "react_signals"
+    format: "commitpack"
+
+# Filtering parameters
+filtering:
+  # Minimum React signals to accept (for general datasets)
+  min_react_signals: 1
+  min_frontend_signals: 2
+
+  # Language keywords for Level 1 filter
+  frontend_languages:
+    - "javascript"
+    - "typescript"
+    - "jsx"
+    - "tsx"
+    - "html"
+    - "css"
+    - "scss"
+
+# Quality filtering
+quality:
+  min_instruction_tokens: 10
+  min_response_tokens: 50
+  max_response_tokens: 4096
+  dedup_jaccard_threshold: 0.85
+  dedup_num_perm: 128
+
+# Output paths
+output:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  final_dir: "data/final"
+  train_file: "data/final/train.jsonl"
+  val_file: "data/final/val.jsonl"
+  val_ratio: 0.05
+  seed: 42

@@ -1,0 +1,10 @@
+# vLLM serving configuration
+
+model_path: "outputs/merged_model"
+host: "0.0.0.0"
+port: 8000
+tensor_parallel_size: 1
+max_model_len: 4096
+gpu_memory_utilization: 0.90
+dtype: "float16"
+max_num_seqs: 64
